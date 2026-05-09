@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand colours */
+  --color-cream:        #FBF3E4;
+  --color-cream-dark:   #F0E4CA;
+  --color-dark:         #1A0F05;
+  --color-dark-2:       #2A1A0A;
+  --color-forest:       #2C5F2E;
+  --color-forest-light: #3D7A40;
+  --color-gold:         #F4C430;
+  --color-amber:        #E8951A;
+  --color-earth:        #6B3A2A;
+
+  /* Flavour colours */
+  --color-salt-pepper:  #8A9E6C;
+  --color-peri-peri:    #CC3010;
+  --color-tomato:       #C81010;
+  --color-cream-onion:  #7030A0;
+  --color-mint:         #2A8A28;
+  --color-cocktail:     #1060A0;
+
+  /* Fonts */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-ui:      'Syne', sans-serif;
+  --font-body:    'Plus Jakarta Sans', sans-serif;
+
+  /* Text sizes */
+  --text-hero:    clamp(52px, 8vw, 120px);
+  --text-display: clamp(40px, 6vw, 88px);
+  --text-h2:      clamp(28px, 4vw, 60px);
+  --text-h3:      clamp(20px, 2.5vw, 36px);
+}
+
+/* Base */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-cream);
+    color: var(--color-dark);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; height: auto; display: block; }
+  a { text-decoration: none; color: inherit; }
+}
+
+/* Ticker animation */
+@keyframes ticker {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-ticker { animation: ticker 35s linear infinite; }
+.animate-ticker-fast { animation: ticker 20s linear infinite; }
+
+/* Pulse dot */
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%       { transform: scale(1.4); opacity: 0.4; }
+}
+.animate-pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+/* Hero orb chip orbits */
+@keyframes orbit1 { from { transform: rotate(0deg) translateX(170px) rotate(0deg); } to { transform: rotate(360deg) translateX(170px) rotate(-360deg); } }
+@keyframes orbit2 { from { transform: rotate(72deg) translateX(150px) rotate(-72deg); } to { transform: rotate(432deg) translateX(150px) rotate(-432deg); } }
+@keyframes orbit3 { from { transform: rotate(144deg) translateX(175px) rotate(-144deg); } to { transform: rotate(504deg) translateX(175px) rotate(-504deg); } }
+@keyframes orbit4 { from { transform: rotate(216deg) translateX(155px) rotate(-216deg); } to { transform: rotate(576deg) translateX(155px) rotate(-576deg); } }
+@keyframes orbit5 { from { transform: rotate(288deg) translateX(165px) rotate(-288deg); } to { transform: rotate(648deg) translateX(165px) rotate(-648deg); } }
+
+.orbit-1 { animation: orbit1 8s linear infinite; }
+.orbit-2 { animation: orbit2 12s linear infinite; }
+.orbit-3 { animation: orbit3 16s linear infinite reverse; }
+.orbit-4 { animation: orbit4 10s linear infinite; }
+.orbit-5 { animation: orbit5 14s linear infinite reverse; }
+
+.chip-orbit {
+  position: absolute;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #F9D835, #C8880A);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  top: 50%; left: 50%;
+  margin-top: -22px; margin-left: -22px;
+}

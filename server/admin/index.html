@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crisp&amp;Co. Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #0D0A06;
+      --sidebar: #140C03;
+      --panel:   #1E1209;
+      --card:    #241506;
+      --border:  rgba(244,196,48,0.12);
+      --gold:    #F4C430;
+      --amber:   #C8880A;
+      --cream:   #FAF5EC;
+      --muted:   rgba(250,245,236,0.50);
+      --danger:  #E05252;
+    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--cream); min-height: 100vh; }
+    .font-display { font-family: 'Syne', sans-serif; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: rgba(244,196,48,0.25); border-radius: 4px; }
+
+    /* ── Layout ── */
+    #app { display: flex; height: 100vh; overflow: hidden; }
+    aside { width: 220px; flex-shrink: 0; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+    main  { flex: 1; overflow-y: auto; padding: 40px; }
+
+    /* ── Sidebar ── */
+    .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid var(--border); }
+    .sidebar-logo h1 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--gold); }
+    .sidebar-logo p  { font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: .05em; }
+    nav { padding: 16px 12px; flex: 1; }
+    .nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; background: none; border: none; transition: all .18s; text-align: left; }
+    .nav-btn:hover  { background: rgba(244,196,48,0.07); color: var(--cream); }
+    .nav-btn.active { background: rgba(244,196,48,0.12); color: var(--gold); }
+    .sidebar-footer { padding: 16px; border-top: 1px solid var(--border); }
+    .admin-name { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .btn-logout { width: 100%; padding: 8px; border-radius: 8px; background: rgba(224,82,82,0.12); border: 1px solid rgba(224,82,82,0.25); color: #ff8080; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .18s; }
+    .btn-logout:hover { background: rgba(224,82,82,0.25); }
+
+    /* ── Page header ── */
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 36px; gap: 16px; flex-wrap: wrap; }
+    .page-header h2 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--cream); }
+    .page-header p  { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Buttons ── */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; border: none; transition: all .18s; }
+    .btn-primary { background: var(--gold); color: #1A0F05; }
+    .btn-primary:hover { background: #e0b820; transform: translateY(-1px); }
+    .btn-secondary { background: rgba(255,255,255,0.07); color: var(--cream); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.12); }
+    .btn-danger { background: rgba(224,82,82,0.12); color: #ff8080; border: 1px solid rgba(224,82,82,0.25); padding: 7px 14px; font-size: 12px; }
+    .btn-danger:hover { background: rgba(224,82,82,0.25); }
+    .btn-edit { background: rgba(244,196,48,0.1); color: var(--gold); border: 1px solid rgba(244,196,48,0.2); padding: 7px 14px; font-size: 12px; }
+    .btn-edit:hover { background: rgba(244,196,48,0.2); }
+
+    /* ── Product grid ── */
+    #productsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 18px; }
+    .product-card { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); transition: transform .2s; }
+    .product-card:hover { transform: translateY(-3px); }
+    .product-card-img { height: 160px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .product-card-img img { width: 80px; height: 110px; object-fit: contain; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5)); }
+    .product-card-body { background: var(--card); padding: 14px 16px; }
+    .product-card-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--cream); }
+    .product-card-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .product-card-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; letter-spacing: .04em; }
+    .badge-active { background: rgba(42,138,40,0.2); color: #6dcb6b; border: 1px solid rgba(42,138,40,0.3); }
+    .badge-hidden { background: rgba(180,100,0,0.2); color: #f0a040; border: 1px solid rgba(180,100,0,0.3); }
+
+    /* ── Form / Inputs ── */
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    .form-input, .form-textarea, .form-select {
+      background: var(--bg); border: 1.5px solid rgba(244,196,48,0.15); border-radius: 10px;
+      color: var(--cream); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; padding: 10px 14px;
+      width: 100%; transition: border-color .18s;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--gold); outline: none; }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    /* ── Color input row ── */
+    .color-row { display: flex; align-items: center; gap: 8px; }
+    .color-swatch { width: 36px; height: 36px; border-radius: 8px; border: 1.5px solid var(--border); cursor: pointer; flex-shrink: 0; }
+    .color-swatch input[type=color] { opacity: 0; width: 100%; height: 100%; cursor: pointer; border: none; }
+
+    /* ── Image upload ── */
+    .upload-zone { border: 2px dashed rgba(244,196,48,0.2); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: border-color .2s; }
+    .upload-zone:hover { border-color: var(--gold); }
+    .upload-zone input { display: none; }
+    .img-preview { width: 80px; height: 110px; object-fit: contain; margin: 0 auto 8px; display: block; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4)); }
+
+    /* ── Toggle ── */
+    .toggle-row { display: flex; align-items: center; gap: 12px; }
+    .toggle { position: relative; width: 44px; height: 24px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; inset: 0; background: rgba(255,255,255,0.1); border-radius: 24px; cursor: pointer; transition: .3s; }
+    .toggle-slider::before { content:''; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px; background: var(--muted); border-radius: 50%; transition: .3s; }
+    .toggle input:checked + .toggle-slider { background: var(--gold); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(20px); background: #1A0F05; }
+
+    /* ── Modal ── */
+    #modalBackdrop { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.72); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 20px; }
+    #modalBackdrop.open { display: flex; }
+    #modalPanel { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 24px 28px; border-bottom: 1px solid var(--border); }
+    .modal-header h3 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+    .modal-close { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.07); border: none; color: var(--muted); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all .18s; }
+    .modal-close:hover { background: rgba(255,255,255,0.14); color: var(--cream); }
+    .modal-body   { padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+    .modal-footer { padding: 20px 28px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; }
+
+    /* ── Confirm dialog ── */
+    #confirmBackdrop { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 20px; }
+    #confirmBackdrop.open { display: flex; }
+    #confirmPanel { background: var(--panel); border: 1px solid rgba(224,82,82,0.3); border-radius: 16px; padding: 28px; max-width: 380px; width: 100%; text-align: center; }
+    #confirmPanel h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    #confirmPanel p  { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+    /* ── Settings ── */
+    .settings-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+    .settings-card h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+    /* ── Toast ── */
+    #toast { display: none; position: fixed; bottom: 28px; right: 28px; z-index: 100; padding: 14px 22px; border-radius: 12px; font-size: 14px; font-weight: 600; max-width: 320px; box-shadow: 0 8px 30px rgba(0,0,0,0.4); animation: slideUp .25s ease; }
+    #toast.success { background: #1a3a1a; color: #6dcb6b; border: 1px solid rgba(109,203,107,0.3); }
+    #toast.error   { background: #3a1a1a; color: #ff8080; border: 1px solid rgba(255,128,128,0.3); }
+    @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* ── Login ── */
+    #loginPage { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 40px; width: 100%; max-width: 380px; }
+    .login-logo { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+    .login-sub  { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+    .login-error { background: rgba(224,82,82,0.12); border: 1px solid rgba(224,82,82,0.3); color: #ff8080; font-size: 13px; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; display: none; }
+
+    /* ── Spinner ── */
+    .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.2); border-top-color: var(--gold); border-radius: 50%; animation: spin .6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Empty state ── */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--cream); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ─────────────────────────────────────────────────────────────── -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">Crisp&amp;Co.</div>
+    <div class="login-sub">Admin Dashboard — Sign in to continue</div>
+    <div id="loginError" class="login-error"></div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label class="form-label">Username</label>
+      <input id="loginUsername" class="form-input" type="text" placeholder="admin" autocomplete="username" />
+    </div>
+    <div class="form-group" style="margin-bottom:24px">
+      <label class="form-label">Password</label>
+      <input id="loginPassword" class="form-input" type="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="login()">Sign In →</button>
+  </div>
+</div>
+
+<!-- ── DASHBOARD ──────────────────────────────────────────────────────────── -->
+<div id="app" style="display:none">
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="sidebar-logo">
+      <h1>Crisp&amp;Co.</h1>
+      <p>ADMIN PANEL</p>
+    </div>
+    <nav>
+      <button class="nav-btn active" id="navProducts" onclick="showTab('products')">🌶️ &nbsp;Snikks Flavors</button>
+      <button class="nav-btn"        id="navSettings" onclick="showTab('settings')">⚙️ &nbsp;Site Settings</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+      <div class="admin-name" id="adminName"></div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Products Tab -->
+    <div id="productsTab">
+      <div class="page-header">
+        <div>
+          <h2 class="font-display">Snikks Flavors</h2>
+          <p>Add, edit, reorder, or hide chip flavors from the website.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddModal()">+ Add New Flavor</button>
+      </div>
+      <div id="productsLoading" style="display:flex;justify-content:center;padding:60px 0"><div class="spinner"></div></div>
+      <div id="productsGrid" style="display:none"></div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div id="settingsTab" style="display:none">
+      <div class="page-header">
+        <div>
+          <h2 class="font-display">Site Settings</h2>
+          <p>Update contact details and global website content.</p>
+        </div>
+      </div>
+      <div id="settingsLoading" style="display:flex;justify-content:center;padding:60px 0"><div class="spinner"></div></div>
+      <div id="settingsContent" style="display:none">
+        <div class="settings-card">
+          <h3>Contact & Business Info</h3>
+          <div class="form-grid-2" style="gap:18px">
+            <div class="form-group"><label class="form-label">Contact Email</label><input id="s_contactEmail" class="form-input" /></div>
+            <div class="form-group"><label class="form-label">B2B Email</label><input id="s_b2bEmail" class="form-input" /></div>
+            <div class="form-group"><label class="form-label">Phone Number</label><input id="s_contactPhone" class="form-input" /></div>
+            <div class="form-group"><label class="form-label">WhatsApp Number (digits only)</label><input id="s_whatsappNumber" class="form-input" placeholder="919999999999" /></div>
+            <div class="form-group"><label class="form-label">Address</label><input id="s_contactAddress" class="form-input" /></div>
+            <div class="form-group"><label class="form-label">FSSAI Licence Number</label><input id="s_fssaiNumber" class="form-input" /></div>
+          </div>
+        </div>
+        <div class="settings-card">
+          <h3>Homepage Content</h3>
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div class="form-group"><label class="form-label">Hero Headline</label><input id="s_heroHeadline" class="form-input" /></div>
+            <div class="form-group"><label class="form-label">Hero Sub-text</label><textarea id="s_heroSubtext" class="form-textarea"></textarea></div>
+            <div class="form-group"><label class="form-label">Why Banana — Intro</label><textarea id="s_whyBananaIntro" class="form-textarea"></textarea></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">Save All Settings</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── PRODUCT MODAL ───────────────────────────────────────────────────────── -->
+<div id="modalBackdrop">
+  <div id="modalPanel">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add New Flavor</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Flavor Name *</label>
+          <input id="f_name" class="form-input" placeholder="e.g. Salt & Pepper" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Slug (URL key) *</label>
+          <input id="f_slug" class="form-input" placeholder="e.g. salt-pepper" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tagline</label>
+        <input id="f_tagline" class="form-input" placeholder="Short one-liner" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Price (₹)</label>
+          <input id="f_price" class="form-input" type="number" value="50" min="1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Display Order</label>
+          <input id="f_orderRank" class="form-input" type="number" value="99" min="1" />
+        </div>
+      </div>
+
+      <!-- Colors -->
+      <div>
+        <div class="form-label" style="margin-bottom:12px">Card Gradient Colors &amp; Accent</div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label">Gradient Start</label>
+            <div class="color-row">
+              <div class="color-swatch" id="swatch_bgFrom"><input type="color" id="cp_bgFrom" oninput="syncColor('bgFrom')" /></div>
+              <input id="f_bgFrom" class="form-input" placeholder="#4A5C38" oninput="syncSwatch('bgFrom')" style="flex:1" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gradient End</label>
+            <div class="color-row">
+              <div class="color-swatch" id="swatch_bgTo"><input type="color" id="cp_bgTo" oninput="syncColor('bgTo')" /></div>
+              <input id="f_bgTo" class="form-input" placeholder="#2E3A22" oninput="syncSwatch('bgTo')" style="flex:1" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Accent Color</label>
+            <div class="color-row">
+              <div class="color-swatch" id="swatch_accent"><input type="color" id="cp_accent" oninput="syncColor('accent')" /></div>
+              <input id="f_accent" class="form-input" placeholder="#8A9E6C" oninput="syncSwatch('accent')" style="flex:1" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Image -->
+      <div class="form-group">
+        <label class="form-label">Packet Image</label>
+        <div class="upload-zone" onclick="document.getElementById('f_imageFile').click()">
+          <input type="file" id="f_imageFile" accept="image/*" onchange="handleImageFile(event)" />
+          <img id="f_imagePreview" class="img-preview" src="" style="display:none" />
+          <div id="uploadPrompt">
+            <div style="font-size:28px;margin-bottom:8px">🖼️</div>
+            <div style="font-size:13px;font-weight:600;color:var(--cream)">Click to upload image</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">PNG, JPG up to 8MB</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+          <span style="font-size:11px;color:var(--muted)">or enter URL</span>
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+        </div>
+        <input id="f_image" class="form-input" placeholder="/salt-pepper.jpg or https://..." oninput="previewFromUrl()" style="margin-top:8px" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Tasting Notes</label>
+        <textarea id="f_tastingNotes" class="form-textarea" placeholder="Describe the flavor profile..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pairs With</label>
+        <textarea id="f_pairings" class="form-textarea" placeholder="Suggest food/drink pairings..."></textarea>
+      </div>
+
+      <!-- Active toggle -->
+      <div class="toggle-row">
+        <label class="toggle"><input type="checkbox" id="f_active" checked /><span class="toggle-slider"></span></label>
+        <span style="font-size:14px;font-weight:600">Show on website</span>
+        <span style="font-size:12px;color:var(--muted)">(uncheck to hide without deleting)</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveProduct()">Save Flavor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DELETE CONFIRM ─────────────────────────────────────────────────────── -->
+<div id="confirmBackdrop">
+  <div id="confirmPanel">
+    <div style="font-size:36px;margin-bottom:12px">🗑️</div>
+    <h3>Delete this flavor?</h3>
+    <p id="confirmMsg">This cannot be undone. The flavor will be permanently removed from the website.</p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" style="padding:10px 20px;font-size:13px" id="confirmYesBtn">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ──────────────────────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
